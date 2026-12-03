@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IA em Python na prática: sua primeira unidade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef0f7; --surface:#ffffff; --ink:#14183a; --muted:#4b5078;
+  --accent:#3b5bff; --accent-ink:#ffffff; --mint:#1f9e7d; --line:#cfd4ea;
+  --code-bg:#14183a; --code-ink:#e8ebff; --code-key:#8fa4ff; --code-str:#7be0c3;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1124; --surface:#171b38; --ink:#eef0ff; --muted:#a4abd6;
+    --accent:#8fa4ff; --accent-ink:#0e1124; --mint:#7be0c3; --line:#2b315e;
+    --code-bg:#090b1a; --code-ink:#e8ebff; --code-key:#8fa4ff; --code-str:#7be0c3;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1124; --surface:#171b38; --ink:#eef0ff; --muted:#a4abd6;
+  --accent:#8fa4ff; --accent-ink:#0e1124; --mint:#7be0c3; --line:#2b315e;
+  --code-bg:#090b1a; --code-ink:#e8ebff; --code-key:#8fa4ff; --code-str:#7be0c3;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Serif 4",Georgia,serif;font-size:1.1rem;line-height:1.65}
+h1,h2,h3,.sans{font-family:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 1.25rem}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+header.hero{padding:4.5rem 0 3rem}
+.hero .by{font-family:"Bricolage Grotesque",sans-serif;color:var(--muted);font-size:1rem;margin:0 0 1rem}
+h1{font-size:clamp(2.4rem,7vw,5rem);line-height:1;letter-spacing:-.03em;font-weight:800;margin:0 0 1.25rem;max-width:14ch}
+.hero p.lead{max-width:56ch;color:var(--muted);font-size:1.2rem;margin:0 0 2rem}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);font-family:"Bricolage Grotesque",sans-serif;font-weight:700;padding:.85rem 1.5rem;border-radius:999px;text-decoration:none;border:0;cursor:pointer;font-size:1rem}
+
+section{padding:3rem 0}
+h2{font-size:clamp(1.7rem,4vw,2.5rem);letter-spacing:-.02em;line-height:1.1;margin:0 0 1rem;font-weight:700}
+.intro{max-width:60ch;color:var(--muted);margin:0 0 2rem}
+
+/* Fluxo */
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:.75rem}
+.node{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem}
+.node.mid{border-color:var(--accent)}
+.node h3{margin:0 0 .35rem;font-size:1.2rem}
+.node p{margin:0;font-size:.98rem;color:var(--muted);line-height:1.5}
+.arrow{align-self:center;font-family:"Bricolage Grotesque",sans-serif;font-size:1.8rem;color:var(--accent);text-align:center}
+@media(max-width:720px){.flow{grid-template-columns:1fr}.arrow{transform:rotate(90deg)}}
+
+/* Mentor */
+.lab{display:grid;grid-template-columns:1fr 1.2fr;gap:1.5rem;align-items:start}
+@media(max-width:820px){.lab{grid-template-columns:1fr}}
+.tabs{display:flex;flex-direction:column;gap:.6rem}
+.tab{text-align:left;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:.9rem 1.1rem;font-family:"Bricolage Grotesque",sans-serif;font-size:1.05rem;font-weight:700;cursor:pointer}
+.tab small{display:block;font-weight:500;color:var(--muted);font-size:.9rem;font-family:"Source Serif 4",serif}
+.tab[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 6px 0 0 var(--accent)}
+pre{margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:14px;padding:1.2rem;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem;line-height:1.65}
+.k{color:var(--code-key)}.s{color:var(--code-str)}
+.reply{margin-top:1rem;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:1rem 1.2rem}
+.reply b{font-family:"Bricolage Grotesque",sans-serif;color:var(--mint)}
+.note{font-size:.9rem;color:var(--muted);margin-top:.75rem}
+
+/* Roteiro */
+.steps{list-style:none;padding:0;margin:0;border-left:3px solid var(--accent)}
+.steps li{padding:0 0 1.6rem 1.5rem;position:relative}
+.steps li::before{content:"";position:absolute;left:-10px;top:.55rem;width:17px;height:17px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.steps h3{margin:0;font-size:1.25rem}
+.steps p{margin:.2rem 0 0;color:var(--muted);max-width:58ch}
+
+footer{padding:3rem 0 4rem;text-align:left}
+footer .box{background:var(--accent);color:var(--accent-ink);border-radius:20px;padding:2.2rem}
+footer h2{margin-bottom:.5rem}
+footer p{margin:0 0 1.2rem;max-width:52ch}
+footer .btn{background:var(--accent-ink);color:var(--accent)}
+@media (prefers-reduced-motion:no-preference){.hero h1{animation:rise .7s ease both}@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <p class="by">Unidade com Marcelo Paldetto, instrutor da Start</p>
+    <h1>Use inteligência artificial em Python</h1>
+    <p class="lead">Entenda como os modelos de IA funcionam, conecte-os ao seu código por meio de uma API e crie uma pessoa especialista feita por você.</p>
+    <a class="btn" href="#mentor">Experimente a ideia</a>
+  </header>
+
+  <section id="api">
+    <h2>A API liga o seu código à IA</h2>
+    <p class="intro">API quer dizer Interface de Programação de Aplicações. É o canal por onde o seu programa em Python envia uma pergunta ao modelo e recebe a resposta.</p>
+    <div class="flow" role="img" aria-label="Seu programa em Python envia uma pergunta pela API ao modelo de IA, que devolve a resposta">
+      <div class="node"><h3>Seu código Python</h3><p>Monta a pergunta e define as regras da conversa.</p></div>
+      <div class="arrow" aria-hidden="true">⇄</div>
+      <div class="node mid"><h3>API</h3><p>Leva o pedido e traz a resposta de volta.</p></div>
+      <div class="arrow" aria-hidden="true">⇄</div>
+      <div class="node"><h3>Modelo de IA</h3><p>Interpreta o pedido e escreve a resposta.</p></div>
+    </div>
+  </section>
+
+  <section id="mentor">
+    <h2>Escolha quem a sua IA vai ser</h2>
+    <p class="intro">No curso, você cria uma pessoa mentora de carreira. A mesma ideia serve para culinária, jogos ou o que você quiser aprimorar. O que muda são as regras que você escreve.</p>
+    <div class="lab">
+      <div class="tabs" id="tabs">
+        <button class="tab" aria-pressed="true" data-i="0">Mentora de carreira<small>Ajuda a planejar os próximos passos</small></button>
+        <button class="tab" aria-pressed="false" data-i="1">Especialista em culinária<small>Sugere receitas com o que você tem</small></button>
+        <button class="tab" aria-pressed="false" data-i="2">Especialista em jogos<small>Dá dicas de estratégia</small></button>
+      </div>
+      <div>
+        <pre aria-live="polite"><code id="code"></code></pre>
+        <div class="reply" aria-live="polite"><b>Resposta de exemplo:</b> <span id="reply"></span></div>
+        <p class="note">Código e resposta ilustrativos, só para mostrar a ideia. No curso você vai escrever o código real.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="roteiro">
+    <h2>O que vem pela frente</h2>
+    <ol class="steps">
+      <li><h3>Como os modelos funcionam</h3><p>A base para saber o que esperar de uma IA.</p></li>
+      <li><h3>Conectar Python e IA pela API</h3><p>Seu programa conversa com o modelo.</p></li>
+      <li><h3>Definir regras</h3><p>Você diz à IA quem ela é e como deve responder.</p></li>
+      <li><h3>Segurança</h3><p>Cuidados ao usar IA em seus projetos.</p></li>
+      <li><h3>Matemática para criar sua própria IA</h3><p>Entenda o que existe por trás do modelo.</p></li>
+      <li><h3>Seu projeto final</h3><p>Uma pessoa especialista criada por você.</p></li>
+    </ol>
+  </section>
+
+  <footer>
+    <div class="box">
+      <h2>Vamos começar?</h2>
+      <p>No próximo vídeo você integra a IA com Python e define as primeiras regras.</p>
+      <a class="btn" href="#mentor">Voltar ao laboratório</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+var P=[
+ {regra:"Você é uma pessoa mentora de carreira. Faça perguntas e proponha próximos passos.",perg:"Quero migrar para tecnologia. Por onde começo?",res:"Que ótimo! Antes de tudo, me conte: o que você já faz hoje e o que te atrai em tecnologia? Com isso, montamos um plano de estudo com um primeiro passo para esta semana."},
+ {regra:"Você é uma pessoa especialista em culinária. Sugira receitas simples com os ingredientes informados.",perg:"Tenho ovo, tomate e queijo. O que faço?",res:"Faça uma omelete recheada: refogue o tomate, junte os ovos batidos e finalize com o queijo. Fica pronta em 10 minutos."},
+ {regra:"Você é uma pessoa especialista em jogos. Explique estratégias de forma clara e curta.",perg:"Como melhoro nas partidas de xadrez?",res:"Comece pelas aberturas básicas, controle o centro e revise suas partidas para achar os erros que mais se repetem."}
+];
+function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function show(i){
+  var p=P[i];
+  document.getElementById("code").innerHTML=
+   '<span class="k">regras</span> = <span class="s">"'+esc(p.regra)+'"</span>\n'+
+   '<span class="k">pergunta</span> = <span class="s">"'+esc(p.perg)+'"</span>\n\n'+
+   '<span class="k">resposta</span> = ia.conversar(regras, pergunta)\n'+
+   '<span class="k">print</span>(resposta)';
+  document.getElementById("reply").textContent=p.res;
+  document.querySelectorAll(".tab").forEach(function(b){b.setAttribute("aria-pressed",String(+b.dataset.i===i))});
+}
+document.getElementById("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(b)show(+b.dataset.i)});
+show(0);
+</script>
+</body>
+</html>
